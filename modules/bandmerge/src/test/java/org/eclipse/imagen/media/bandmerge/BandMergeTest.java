@@ -271,6 +271,32 @@ public class BandMergeTest extends TestBase {
     }
 
     @Test
+    public void testBandMergeMixedTypes() {
+        // Merging a byte-typed band (e.g. an alpha/mask band) together with a wider-typed data
+        // band used to throw ClassCastException in *Loop() methods that unconditionally cast
+        // simd.data to the destination array type instead of checking the actual source type.
+        IMAGE_FILLER = true;
+        int[] dataTypes = {DataBuffer.TYPE_SHORT, DataBuffer.TYPE_INT, DataBuffer.TYPE_FLOAT, DataBuffer.TYPE_DOUBLE};
+        for (int dataType : dataTypes) {
+            RenderedImage dataImage = createTestImage(dataType, IMAGE_WIDTH, IMAGE_HEIGHT, null, false, 1);
+            RenderedImage byteImage = createTestImage(DataBuffer.TYPE_BYTE, IMAGE_WIDTH, IMAGE_HEIGHT, null, false, 1);
+
+            RenderedOp merged = BandMergeDescriptor.create(null, destNoData, false, null, dataImage, byteImage);
+            assertEquals(2, merged.getNumBands());
+            assertEquals(dataType, merged.getSampleModel().getDataType());
+
+            Raster mergedData = merged.getData();
+            double dataValue = dataImage.getData().getSampleDouble(0, 0, 0);
+            double byteValue = byteImage.getData().getSampleDouble(0, 0, 0);
+            assertEquals(dataValue, mergedData.getSampleDouble(0, 0, 0), TOLERANCE);
+            assertEquals(byteValue, mergedData.getSampleDouble(0, 0, 1), TOLERANCE);
+
+            merged.dispose();
+        }
+        IMAGE_FILLER = false;
+    }
+
+    @Test
     public void testExtendedBandMerge() {
         // This test checks the BandMerge operation on all the possible data types without No Data and ROI
         // Also it tests if the use of AffineTransformations is correct

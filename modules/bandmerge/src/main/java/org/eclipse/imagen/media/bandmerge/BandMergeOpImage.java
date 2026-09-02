@@ -705,8 +705,9 @@ public class BandMergeOpImage extends PointOpImage {
                     }
 
                     short[] dstdatabandb = dstdata[db];
-                    short[][] srcdata = (short[][]) simd.data;
-                    short[] srcdatabandsb = srcdata[sb];
+                    // Source data may be short or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    short[] srcdatabandsb = simd.getShortData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
 
@@ -717,7 +718,8 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
 
-                            dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                            dstdatabandb[dstpos] =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : (short) srcdatabandsbbyte[srcpos];
                         }
                     }
                 }
@@ -760,15 +762,18 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 short[] dstdatabandb = dstdata[dbidx];
-                                short[][] srcdata = (short[][]) simd.data;
-                                short[] srcdatabandsb = srcdata[sb];
+                                // Source data may be short or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                short[] srcdatabandsb = simd.getShortData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
                                     break;
                                 }
-                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] =
-                                        srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : (short) srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                             }
                         } else {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
@@ -816,8 +821,9 @@ public class BandMergeOpImage extends PointOpImage {
 
                     // Source and destination data array
                     short[] dstdatabandb = dstdata[db];
-                    short[][] srcdata = (short[][]) simd.data;
-                    short[] srcdatabandsb = srcdata[sb];
+                    // Source data may be short or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    short[] srcdatabandsb = simd.getShortData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
                     // Cycle on the y-axis
@@ -827,10 +833,12 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
                             // No Data control
-                            if (noData[sindex].contains(srcdatabandsb[srcpos])) {
+                            final short value =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : (short) srcdatabandsbbyte[srcpos];
+                            if (noData[sindex].contains(value)) {
                                 dstdatabandb[dstpos] = destNoDataShort;
                             } else {
-                                dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                                dstdatabandb[dstpos] = value;
                             }
                         }
                     }
@@ -874,8 +882,10 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 short[] dstdatabandb = dstdata[dbidx];
-                                short[][] srcdata = (short[][]) simd.data;
-                                short[] srcdatabandsb = srcdata[sb];
+                                // Source data may be short or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                short[] srcdatabandsb = simd.getShortData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
@@ -883,7 +893,9 @@ public class BandMergeOpImage extends PointOpImage {
                                 }
 
                                 // No Data control
-                                final short value = srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                final short value = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : (short) srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                                 if (noData[sindex].contains(value)) {
                                     dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = destNoDataShort;
                                 } else {
@@ -969,8 +981,9 @@ public class BandMergeOpImage extends PointOpImage {
                     }
 
                     int[] dstdatabandb = dstdata[db];
-                    int[][] srcdata = (int[][]) simd.data;
-                    int[] srcdatabandsb = srcdata[sb];
+                    // Source data may be int or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    int[] srcdatabandsb = simd.getIntData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
 
@@ -981,7 +994,8 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
 
-                            dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                            dstdatabandb[dstpos] =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
                         }
                     }
                 }
@@ -1024,15 +1038,18 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 int[] dstdatabandb = dstdata[dbidx];
-                                int[][] srcdata = (int[][]) simd.data;
-                                int[] srcdatabandsb = srcdata[sb];
+                                // Source data may be int or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                int[] srcdatabandsb = simd.getIntData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
                                     break;
                                 }
-                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] =
-                                        srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                             }
                         } else {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
@@ -1080,8 +1097,9 @@ public class BandMergeOpImage extends PointOpImage {
 
                     // Source and destination data array
                     int[] dstdatabandb = dstdata[db];
-                    int[][] srcdata = (int[][]) simd.data;
-                    int[] srcdatabandsb = srcdata[sb];
+                    // Source data may be int or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    int[] srcdatabandsb = simd.getIntData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
                     // Cycle on the y-axis
@@ -1091,10 +1109,11 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
                             // No Data control
-                            if (noData[sindex].contains(srcdatabandsb[srcpos])) {
+                            final int value = srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
+                            if (noData[sindex].contains(value)) {
                                 dstdatabandb[dstpos] = destNoDataInt;
                             } else {
-                                dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                                dstdatabandb[dstpos] = value;
                             }
                         }
                     }
@@ -1138,8 +1157,10 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 int[] dstdatabandb = dstdata[dbidx];
-                                int[][] srcdata = (int[][]) simd.data;
-                                int[] srcdatabandsb = srcdata[sb];
+                                // Source data may be int or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                int[] srcdatabandsb = simd.getIntData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
@@ -1147,7 +1168,9 @@ public class BandMergeOpImage extends PointOpImage {
                                 }
 
                                 // No Data control
-                                final int value = srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                final int value = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                                 if (noData[sindex].contains(value)) {
                                     dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = destNoDataInt;
                                 } else {
@@ -1233,8 +1256,9 @@ public class BandMergeOpImage extends PointOpImage {
                     }
 
                     float[] dstdatabandb = dstdata[db];
-                    float[][] srcdata = (float[][]) simd.data;
-                    float[] srcdatabandsb = srcdata[sb];
+                    // Source data may be float or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    float[] srcdatabandsb = simd.getFloatData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
 
@@ -1245,7 +1269,8 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
 
-                            dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                            dstdatabandb[dstpos] =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
                         }
                     }
                 }
@@ -1288,15 +1313,18 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 float[] dstdatabandb = dstdata[dbidx];
-                                float[][] srcdata = (float[][]) simd.data;
-                                float[] srcdatabandsb = srcdata[sb];
+                                // Source data may be float or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                float[] srcdatabandsb = simd.getFloatData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
                                     break;
                                 }
-                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] =
-                                        srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                             }
                         } else {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
@@ -1344,8 +1372,9 @@ public class BandMergeOpImage extends PointOpImage {
 
                     // Source and destination data array
                     float[] dstdatabandb = dstdata[db];
-                    float[][] srcdata = (float[][]) simd.data;
-                    float[] srcdatabandsb = srcdata[sb];
+                    // Source data may be float or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    float[] srcdatabandsb = simd.getFloatData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
                     // Cycle on the y-axis
@@ -1355,10 +1384,12 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
                             // No Data control
-                            if (noData[sindex].contains(srcdatabandsb[srcpos])) {
+                            final float value =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
+                            if (noData[sindex].contains(value)) {
                                 dstdatabandb[dstpos] = destNoDataFloat;
                             } else {
-                                dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                                dstdatabandb[dstpos] = value;
                             }
                         }
                     }
@@ -1402,8 +1433,10 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 float[] dstdatabandb = dstdata[dbidx];
-                                float[][] srcdata = (float[][]) simd.data;
-                                float[] srcdatabandsb = srcdata[sb];
+                                // Source data may be float or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                float[] srcdatabandsb = simd.getFloatData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
@@ -1411,7 +1444,9 @@ public class BandMergeOpImage extends PointOpImage {
                                 }
 
                                 // No Data control
-                                final float value = srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                final float value = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                                 if (noData[sindex].contains(value)) {
                                     dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = destNoDataFloat;
                                 } else {
@@ -1497,8 +1532,9 @@ public class BandMergeOpImage extends PointOpImage {
                     }
 
                     double[] dstdatabandb = dstdata[db];
-                    double[][] srcdata = (double[][]) simd.data;
-                    double[] srcdatabandsb = srcdata[sb];
+                    // Source data may be double or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    double[] srcdatabandsb = simd.getDoubleData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
 
@@ -1509,7 +1545,8 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
 
-                            dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                            dstdatabandb[dstpos] =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
                         }
                     }
                 }
@@ -1552,15 +1589,18 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 double[] dstdatabandb = dstdata[dbidx];
-                                double[][] srcdata = (double[][]) simd.data;
-                                double[] srcdatabandsb = srcdata[sb];
+                                // Source data may be double or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                double[] srcdatabandsb = simd.getDoubleData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
                                     break;
                                 }
-                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] =
-                                        srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                             }
                         } else {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
@@ -1608,8 +1648,9 @@ public class BandMergeOpImage extends PointOpImage {
 
                     // Source and destination data array
                     double[] dstdatabandb = dstdata[db];
-                    double[][] srcdata = (double[][]) simd.data;
-                    double[] srcdatabandsb = srcdata[sb];
+                    // Source data may be double or byte typed (e.g. an alpha/mask band); only one is non-null.
+                    double[] srcdatabandsb = simd.getDoubleData(sb);
+                    byte[] srcdatabandsbbyte = simd.getByteData(sb);
                     int srcstart = simd.bandOffsets[sb];
                     int dststart = dimd.bandOffsets[db];
                     // Cycle on the y-axis
@@ -1619,10 +1660,12 @@ public class BandMergeOpImage extends PointOpImage {
                                 i < dRectWidth;
                                 i++, srcpos += srcPixelStride, dstpos += dstPixelStride) {
                             // No Data control
-                            if (noData[sindex].contains(srcdatabandsb[srcpos])) {
+                            final double value =
+                                    srcdatabandsb != null ? srcdatabandsb[srcpos] : srcdatabandsbbyte[srcpos];
+                            if (noData[sindex].contains(value)) {
                                 dstdatabandb[dstpos] = destNoDataDouble;
                             } else {
-                                dstdatabandb[dstpos] = srcdatabandsb[srcpos];
+                                dstdatabandb[dstpos] = value;
                             }
                         }
                     }
@@ -1666,8 +1709,10 @@ public class BandMergeOpImage extends PointOpImage {
                             for (int sb = 0; sb < snbands[sindex]; sb++) {
                                 int dbidx = db + sb;
                                 double[] dstdatabandb = dstdata[dbidx];
-                                double[][] srcdata = (double[][]) simd.data;
-                                double[] srcdatabandsb = srcdata[sb];
+                                // Source data may be double or byte typed (e.g. an alpha/mask band); only one is
+                                // non-null.
+                                double[] srcdatabandsb = simd.getDoubleData(sb);
+                                byte[] srcdatabandsbbyte = simd.getByteData(sb);
 
                                 if (db >= dnbands) {
                                     // exceeding destNumBands; should not have happened
@@ -1675,7 +1720,9 @@ public class BandMergeOpImage extends PointOpImage {
                                 }
 
                                 // No Data control
-                                final double value = srcdatabandsb[srcpos + simd.bandOffsets[sb]];
+                                final double value = srcdatabandsb != null
+                                        ? srcdatabandsb[srcpos + simd.bandOffsets[sb]]
+                                        : srcdatabandsbbyte[srcpos + simd.bandOffsets[sb]];
                                 if (noData[sindex].contains(value)) {
                                     dstdatabandb[dstpos + dimd.bandOffsets[dbidx]] = destNoDataDouble;
                                 } else {
