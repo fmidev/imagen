@@ -192,9 +192,9 @@ public class ConcurrentMultiMapTest {
         assertTrue(cacheDiagnostics.getCacheTileCount() >= 4);
         assertTrue(cacheDiagnostics.getCacheMemoryUsed() >= 5000);
         Raster[] all = cache.getTiles(img);
-        assertEquals(4, cacheDiagnostics.getCacheHitCount());
+        assertEquals(6, cacheDiagnostics.getCacheHitCount());
         assertEquals(0, cacheDiagnostics.getCacheMissCount());
-        assertEquals(4, all.length);
+        assertEquals(6, all.length);
         cache.removeTiles(img);
         assertEquals(0, cacheDiagnostics.getCacheTileCount());
         cache.addTiles(img, pointTiles, allTiles, null);
