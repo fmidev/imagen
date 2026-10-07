@@ -46,6 +46,7 @@ import org.eclipse.imagen.ParameterListDescriptor;
 import org.eclipse.imagen.PlanarImage;
 import org.eclipse.imagen.ROI;
 import org.eclipse.imagen.ROIShape;
+import org.eclipse.imagen.RasterFactory;
 import org.eclipse.imagen.RegistryElementDescriptor;
 import org.eclipse.imagen.RenderedOp;
 import org.eclipse.imagen.TiledImage;
@@ -269,6 +270,82 @@ public class BandMergeTest extends TestBase {
         testBandMerge(images[3], noDataUsed, roiUsed, BAND_NUMBER);
         testBandMerge(images[4], noDataUsed, roiUsed, BAND_NUMBER);
         testBandMerge(images[5], noDataUsed, roiUsed, BAND_NUMBER);
+    }
+
+    @Test
+    public void testBandMergeMixedTypes() {
+        int[] types = {
+            DataBuffer.TYPE_BYTE,
+            DataBuffer.TYPE_USHORT,
+            DataBuffer.TYPE_SHORT,
+            DataBuffer.TYPE_INT,
+            DataBuffer.TYPE_FLOAT,
+            DataBuffer.TYPE_DOUBLE
+        };
+        double[][] values = {
+            {0, 127, 128, 200, 255, 1},
+            {0, 32767, 32768, 200, 65535, 1},
+            {-32768, -1, 0, 200, 32767, 1},
+            {-70000, -1, 0, 200, 70000, 1},
+            {-70000.5, -0.5, 0, 200, 70000.5, 1},
+            {-70000.5, -0.5, 0, 200, 70000.5, 1}
+        };
+        for (int first = 0; first < types.length; first++) {
+            for (int second = 0; second < types.length; second++) {
+                for (boolean useROI : new boolean[] {false, true}) {
+                    for (boolean useNoData : new boolean[] {false, true}) {
+                        SampleModel firstModel = RasterFactory.createBandedSampleModel(types[first], 3, 1, 1);
+                        SampleModel secondModel = RasterFactory.createBandedSampleModel(types[second], 3, 1, 1);
+                        TiledImage firstImage = new TiledImage(-2, 3, 6, 1, -2, 3, firstModel, null);
+                        TiledImage secondImage = new TiledImage(-2, 3, 6, 1, -2, 3, secondModel, null);
+                        for (int x = 0; x < 6; x++) {
+                            firstImage.setSample(x - 2, 3, 0, values[first][x]);
+                            secondImage.setSample(x - 2, 3, 0, values[second][x]);
+                        }
+                        Range[] ranges = useNoData
+                                ? new Range[] {mixedTypeNoData(types[first]), mixedTypeNoData(types[second])}
+                                : null;
+                        ROI roi = useROI ? new ROIShape(new Rectangle(-2, 3, 4, 1)) : null;
+                        RenderedOp merged =
+                                BandMergeDescriptor.create(ranges, 99, false, null, null, roi, firstImage, secondImage);
+                        try {
+                            assertEquals(2, merged.getNumBands());
+                            Raster result = merged.getData();
+                            for (int x = 0; x < 6; x++) {
+                                for (int band = 0; band < 2; band++) {
+                                    double expected = values[band == 0 ? first : second][x];
+                                    if ((useROI && x >= 4) || (useNoData && expected == 200)) {
+                                        expected = 99;
+                                    }
+                                    assertEquals(
+                                            "types " + types[first] + "/" + types[second]
+                                                    + ", ROI=" + useROI + ", NoData=" + useNoData
+                                                    + ", x=" + x + ", band=" + band,
+                                            expected,
+                                            result.getSampleDouble(x - 2, 3, band),
+                                            TOLERANCE);
+                                }
+                            }
+                        } finally {
+                            merged.dispose();
+                            firstImage.dispose();
+                            secondImage.dispose();
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private Range mixedTypeNoData(int type) {
+        return switch (type) {
+            case DataBuffer.TYPE_BYTE -> RangeFactory.create((byte) 200, (byte) 200);
+            case DataBuffer.TYPE_USHORT -> RangeFactory.createU((short) 200, (short) 200);
+            case DataBuffer.TYPE_SHORT -> RangeFactory.create((short) 200, (short) 200);
+            case DataBuffer.TYPE_INT -> RangeFactory.create(200, 200);
+            case DataBuffer.TYPE_FLOAT -> RangeFactory.create(200f, 200f);
+            default -> RangeFactory.create(200d, 200d);
+        };
     }
 
     @Test
