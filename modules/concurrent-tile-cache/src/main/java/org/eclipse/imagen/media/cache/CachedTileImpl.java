@@ -18,11 +18,12 @@
  */
 package org.eclipse.imagen.media.cache;
 
+import com.google.common.collect.MapMaker;
 import java.awt.image.DataBuffer;
 import java.awt.image.Raster;
 import java.awt.image.RenderedImage;
 import java.lang.ref.WeakReference;
-import java.math.BigInteger;
+import java.util.concurrent.ConcurrentMap;
 import org.eclipse.imagen.CachedTile;
 import org.eclipse.imagen.PlanarImage;
 import org.eclipse.imagen.media.cache.ConcurrentTileCache.Actions;
@@ -101,26 +102,57 @@ public final class CachedTileImpl implements CachedTile {
         return imageKey;
     }
 
-    /** Returns the hash table "key" as a <code>Object</code> for this tile. */
-    public static Object hashKey(RenderedImage owner, int tileX, int tileY) {
-        long idx = tileY * (long) owner.getNumXTiles() + tileX;
+    // MapMaker weak keys use identity equality and do not retain image owners.
+    // Tokens remain valid after collection, allowing eviction listeners to remove tile keys.
+    private static final ConcurrentMap<RenderedImage, Object> IMAGE_KEYS =
+            new MapMaker().weakKeys().makeMap();
 
-        idx = idx & 0x00000000ffffffffL;
-        return Long.valueOf((((long) owner.hashCode() << 32) | idx));
+    /** Returns a key identifying both the image and the exact tile coordinates. */
+    public static Object hashKey(RenderedImage owner, int tileX, int tileY) {
+        return new TileKey(hashKey(owner), tileX, tileY);
     }
 
-    /** Returns the hash table "key" as a <code>Object</code> for this image. */
+    /** Returns a stable image identifier without retaining the image. */
     public static Object hashKey(RenderedImage owner) {
+        if (owner instanceof PlanarImage) {
+            return ((PlanarImage) owner).getImageID();
+        }
+        Object key = IMAGE_KEYS.get(owner);
+        if (key != null) {
+            return key;
+        }
+        Object candidate = new Object();
+        Object existing = IMAGE_KEYS.putIfAbsent(owner, candidate);
+        return existing == null ? candidate : existing;
+    }
 
-        BigInteger imageID = null;
-        if (owner instanceof PlanarImage) imageID = (BigInteger) ((PlanarImage) owner).getImageID();
+    private static final class TileKey {
+        private final Object imageKey;
+        private final int tileX;
+        private final int tileY;
 
-        if (imageID != null) {
-            byte[] buf = imageID.toByteArray();
-            return new BigInteger(buf);
+        private TileKey(Object imageKey, int tileX, int tileY) {
+            this.imageKey = imageKey;
+            this.tileX = tileX;
+            this.tileY = tileY;
         }
 
-        return owner.hashCode();
+        @Override
+        public int hashCode() {
+            return 31 * (31 * imageKey.hashCode() + tileX) + tileY;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (this == other) {
+                return true;
+            }
+            if (!(other instanceof TileKey)) {
+                return false;
+            }
+            TileKey that = (TileKey) other;
+            return tileX == that.tileX && tileY == that.tileY && imageKey.equals(that.imageKey);
+        }
     }
 
     /** Returns the value of the cached tile. */

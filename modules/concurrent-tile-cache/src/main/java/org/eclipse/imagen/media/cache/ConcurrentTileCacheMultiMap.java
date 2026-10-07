@@ -33,7 +33,6 @@ import java.util.Observable;
 import java.util.Set;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentSkipListSet;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.eclipse.imagen.TileCache;
@@ -608,7 +607,7 @@ public class ConcurrentTileCacheMultiMap extends Observable implements TileCache
         tileKeys = multimap.get(imageKey);
         if (tileKeys == null) {
             // If no key is present then a new KeySet is created and then added to the multimap
-            tileKeys = new ConcurrentSkipListSet<Object>();
+            tileKeys = ConcurrentHashMap.newKeySet();
             Set<Object> previousTileKeys = multimap.putIfAbsent(imageKey, tileKeys);
             if (previousTileKeys != null) {
                 tileKeys = previousTileKeys;

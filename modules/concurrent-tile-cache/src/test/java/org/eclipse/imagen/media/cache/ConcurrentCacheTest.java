@@ -434,7 +434,7 @@ public class ConcurrentCacheTest {
     public void emptyTest() {}
 
     public static RenderedImage makeImage(int w, int h, int tileW, int tileH) {
-        return new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB);
+        return new org.eclipse.imagen.TiledImage(new BufferedImage(w, h, BufferedImage.TYPE_INT_ARGB), tileW, tileH);
     }
 
     @Test
