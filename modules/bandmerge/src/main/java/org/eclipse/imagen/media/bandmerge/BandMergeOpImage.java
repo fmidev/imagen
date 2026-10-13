@@ -267,8 +267,13 @@ public class BandMergeOpImage extends PointOpImage {
             // Selection of the source TransferType
             int typei = srci.getSampleModel().getTransferType();
 
-            // NOTE: this depends on JDK ordering
-            destDataType = typei > destDataType ? typei : destDataType;
+            // Signed and unsigned shorts need an int to preserve both native ranges.
+            if ((destDataType == DataBuffer.TYPE_SHORT && typei == DataBuffer.TYPE_USHORT)
+                    || (destDataType == DataBuffer.TYPE_USHORT && typei == DataBuffer.TYPE_SHORT)) {
+                destDataType = DataBuffer.TYPE_INT;
+            } else {
+                destDataType = Math.max(destDataType, typei);
+            }
         }
 
         // Definition of the Layout
@@ -417,15 +422,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -463,15 +461,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -525,15 +516,8 @@ public class BandMergeOpImage extends PointOpImage {
 
                 // Source data
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 // Source and Destination parameters
                 int srcPixelStride = simd.pixelStride;
@@ -577,15 +561,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -684,15 +661,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -730,15 +700,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -792,15 +755,8 @@ public class BandMergeOpImage extends PointOpImage {
 
                 // Source data
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 // Source and Destination parameters
                 int srcPixelStride = simd.pixelStride;
@@ -844,15 +800,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -948,15 +897,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -994,15 +936,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1056,15 +991,8 @@ public class BandMergeOpImage extends PointOpImage {
 
                 // Source data
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 // Source and Destination parameters
                 int srcPixelStride = simd.pixelStride;
@@ -1108,15 +1036,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1212,15 +1133,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1258,15 +1172,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1320,15 +1227,8 @@ public class BandMergeOpImage extends PointOpImage {
 
                 // Source data
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 // Source and Destination parameters
                 int srcPixelStride = simd.pixelStride;
@@ -1372,15 +1272,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1476,15 +1369,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1522,15 +1408,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
@@ -1584,15 +1463,8 @@ public class BandMergeOpImage extends PointOpImage {
 
                 // Source data
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 // Source and Destination parameters
                 int srcPixelStride = simd.pixelStride;
@@ -1636,15 +1508,8 @@ public class BandMergeOpImage extends PointOpImage {
             for (int sindex = 0, db = 0; sindex < nSrcs; sindex++) {
 
                 UnpackedImageData simd = colorModels[sindex] instanceof IndexColorModel
-                        ? pas[sindex].getComponents(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType())
-                        : pas[sindex].getPixels(
-                                sources[sindex],
-                                destRect,
-                                sources[sindex].getSampleModel().getTransferType(),
-                                false);
+                        ? pas[sindex].getComponents(sources[sindex], destRect, destType)
+                        : pas[sindex].getPixels(sources[sindex], destRect, destType, false);
 
                 int srcPixelStride = simd.pixelStride;
                 int srcLineStride = simd.lineStride;
