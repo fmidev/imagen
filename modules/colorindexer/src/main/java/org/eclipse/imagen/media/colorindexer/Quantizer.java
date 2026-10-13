@@ -326,7 +326,7 @@ public class Quantizer {
             } else if (pos == colors - 1) {
                 return new Box[] {range(idx, colors - 1), range(idx + pos, 1)};
             } else {
-                return new Box[] {range(idx, pos - 1), range(idx + pos, 1), range(idx + pos + 1, colors - pos - 1)};
+                return new Box[] {range(idx, pos), range(idx + pos, 1), range(idx + pos + 1, colors - pos - 1)};
             }
         }
 
